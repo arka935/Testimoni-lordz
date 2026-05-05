@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Lordz | Sky AI Dashboard + WhatsApp Bot · Full Version</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0b0015, #1a0a2e);
+            color: #f0e6ff;
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.2s;
+        }
+
+        /* Tema default ungu */
+        body.ungu {
+            --accent: #a855f7;
+            --accent-light: #c084fc;
+            --border: #7e22ce;
+            --card-bg: rgba(25, 10, 45, 0.85);
+            --header-bg: rgba(46, 12, 73, 0.7);
+        }
+
+        body.custom-theme {
+            --accent: var(--custom-accent, #a855f7);
+            --accent-light: var(--custom-accent-light, #c084fc);
+            --border: var(--custom-border, #7e22ce);
+            --card-bg: var(--custom-card, rgba(25, 10, 45, 0.85));
+            background: linear-gradient(145deg, var(--custom-bg1, #0b0015), var(--custom-bg2, #1a0a2e));
+        }
+
+        /* Dashboard rahasia pink ungu gelap */
+        body.secret-dashboard {
+            background: linear-gradient(145deg, #1a0c25, #2d1b3a);
+            --accent: #d946ef;
+            --accent-light: #f0abfc;
+            --border: #c026d3;
+            --card-bg: rgba(30, 18, 45, 0.92);
+        }
+
+        /* Komponen utama */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            margin-bottom: 24px;
+            transition: all 0.2s;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-container {
+            background: #0c0119;
+            border-radius: 24px;
+            height: 440px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-top: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 12px;
+            padding: 14px;
+            border-top: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        button, .btn {
+            background: var(--accent);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: scale(0.97);
+            filter: brightness(1.1);
+        }
+
+        input, select, textarea {
+            background: #0f021d;
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            border-radius: 32px;
+            color: white;
+            font-family: 'Inter', monospace;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent-light);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        /* Swipe menu kiri */
+        .swipe-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: rgba(8, 3, 18, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            transition: left 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border-right: 1px solid var(--accent);
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 4px 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .swipe-menu.open {
+            left: 0;
+        }
+
+        /* History panel kanan */
+        .history-panel {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: 320px;
+            height: 100vh;
+            background: rgba(10, 5, 22, 0.97);
+            backdrop-filter: blur(20px);
+            z-index: 1001;
+            transition: right 0.3s;
+            border-left: 1px solid var(--accent);
+            padding: 28px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .history-panel.open {
+            right: 0;
+        }
+
+        .history-item {
+            background: #1f1a2e;
+            border-radius: 20px;
+            padding: 12px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            border-left: 3px solid var(--accent);
+            margin-bottom: 10px;
+            transition: 0.1s;
+        }
+
+        .history-item:hover {
+            background: var(--accent);
+            transform: translateX(-4px);
+        }
+
+        .menu-btn {
+            background: rgba(124, 58, 237, 0.2);
+            border: 1px solid var(--accent);
+            color: white;
+            padding: 14px 12px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .menu-btn:hover {
+            background: var(--accent);
+            transform: scale(0.98);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            display: none;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--header-bg, rgba(46, 12, 73, 0.7));
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 0.8rem 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+        }
+
+        .badge-token {
+            font-size: 0.7rem;
+            background: #2a1744;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-family: monospace;
+        }
+
+        .voice-badge {
+            font-size: 12px;
+            background: #2d1b69;
+            border-radius: 20px;
+            padding: 4px 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .copy-notif {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e1a2f;
+            color: #0f0;
+            padding: 10px 24px;
+            border-radius: 60px;
+            z-index: 2000;
+            font-size: 0.85rem;
+            border-left: 4px solid #0f0;
+            box-shadow: 0 4px 20px black;
+            font-weight: bold;
+        }
+
+        @media (max-width: 680px) {
+            .dashboard {
+                padding: 12px;
+            }
+            .header {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .swipe-menu, .history-panel {
+                width: 260px;
+            }
+        }
+
+        /* Loading animation */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="ungu">
+<div class="overlay" id="overlay"></div>
+
+<!-- SWIPE KIRI (MENU LENGKAP) -->
+<div class="swipe-menu" id="swipeMenu">
+    <h3><i class="fas fa-sliders-h"></i> Lordz Commander</h3>
+    <button class="menu-btn" id="btnSetting"><i class="fas fa-cog"></i> <span>⚙️ Setting · Tema & Kode Rahasia</span></button>
+    <button class="menu-btn" id="btnMultiLangChat"><i class="fas fa-language"></i> <span>🌍 Chat AI 1000+ Bahasa & Kode</span></button>
+    <button class="menu-btn" id="btnGantiBahasa"><i class="fas fa-globe"></i> <span>🌐 Ganti Bahasa Dashboard (50+ bahasa)</span></button>
+    <button class="menu-btn" id="btnTambahKataKunci"><i class="fas fa-key"></i> <span>🔑 Tambah Kata Kunci Bicara (AI respons instan)</span></button>
+    <button class="menu-btn" id="btnResetChat"><i class="fas fa-trash-alt"></i> <span>🗑️ Reset Chat (Hapus percakapan saat ini)</span></button>
+    <button class="menu-btn" id="btnNewChat"><i class="fas fa-plus-circle"></i> <span>✨ New Chat (Buka sesi baru, history tersimpan)</span></button>
+</div>
+
+<!-- SWIPE KANAN (HISTORY CHAT LAMA) -->
+<div class="history-panel" id="historyPanel">
+    <h3><i class="fas fa-history"></i> Arsip Chat Lama</h3>
+    <div id="historyList" style="overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px;">
+        <div style="opacity:0.6;">Belum ada history. Geser ke kanan untuk menyimpan otomatis.</div>
+    </div>
+    <button id="closeHistoryBtn" class="btn" style="background:#333;">Tutup Panel</button>
+</div>
+
+<!-- DASHBOARD UTAMA -->
+<div id="mainDashboard">
+    <div class="dashboard">
+        <div class="header">
+            <div style="display: flex; gap: 16px;">
+                <i class="fas fa-bars" id="swipeIcon" style="font-size: 28px; cursor: pointer;"></i>
+                <i class="fas fa-chevron-circle-right" id="historyIcon" style="font-size: 28px; cursor: pointer;"></i>
+            </div>
+            <div class="flex-between" style="gap: 15px;">
+                <img class="avatar" src="https://i.pinimg.com/736x/6a/62/6c/6a626c2b5f330d1d474f5bf8f55eeea6.jpg" alt="Naruto">
+                <h1 style="font-size: 1.8rem;">Lordz · Sky AI</h1>
+            </div>
+            <div id="tokenCounter" class="badge-token">Token: 0 / 5000</div>
+        </div>
+
+        <!-- Panel API Key -->
+        <div class="card">
+            <div class="flex-between" style="flex-wrap: wrap; gap: 12px;">
+                <span><i class="fas fa-key"></i> <strong>🔐 Universal API Key</strong> (OpenAI, OpenRouter, Gemini, DeepSeek, Grok, WormGPT)</span>
+                <div style="display: flex; gap: 12px;">
+                    <input type="password" id="apiKeyInput" placeholder="Masukkan API Key apa saja..." style="width: 260px;">
+                    <button id="saveApiBtn">Pasang & Aktifkan</button>
+                </div>
+            </div>
+            <div id="apiStatus" class="voice-badge" style="margin-top: 14px;">⚡ Mode: AI Lokal (Random reply) — Pasang API key untuk akses super</div>
+        </div>
+
+        <!-- Chat AI Sky AI -->
+        <div class="card">
+            <div class="flex-between">
+                <h3><i class="fas fa-comment-dots"></i> Sky AI · <span id="chatTitle">Cerdas & Multibahasa</span></h3>
+                <span id="voiceIndicator" class="voice-badge"><i class="fas fa-volume-up"></i> Suara: offline</span>
+            </div>
+            <div class="chat-container">
+                <div class="chat-messages" id="chatBox">
+                    <div>🌟 <strong>Sky AI Online.</strong> Saya mengerti 1000+ bahasa, support kode program.<br>
+                    📖 <strong>Fitur spesial:</strong> Ketik "kisah nabi [nama]" → otomatis kisahnya disalin ke papan klip!<br>
+                    🔐 Pasang API Key = AI super (matematika, Al-Qur'an, suara berat/kaku).<br>
+                    🧪 Mode lokal = random reply, tetap support keyword custom.<br>
+                    💡 Geser ke kiri untuk menu lengkap, geser ke kanan untuk melihat chat lama.</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Ketik pesan... contoh: kisah nabi musa, rumus integral, atau surat al-fatihah" style="flex:1;">
+                    <button id="sendBtn"><i class="fas fa-paper-plane"></i> Kirim</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DASHBOARD RAHASIA (WhatsApp Bot) muncul dengan kode #666 -->
+<div id="secretDashboard" style="display: none;">
+    <div class="dashboard">
+        <div class="header" style="background: rgba(46, 20, 60, 0.95);">
+            <h2><i class="fab fa-whatsapp"></i> Lordz WA Bot · Pink Ungu Gelap</h2>
+            <button id="backToMainBtn" class="btn">⬅ Kembali ke Dashboard Utama</button>
+        </div>
+        <div class="card" style="text-align: center;">
+            <h3>🔌 Sambungkan Bot WhatsApp Resmi</h3>
+            <div style="display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin: 32px 0;">
+                <button id="waKodeBtn" class="btn" style="background: #25D366; font-size: 1rem;"><i class="fas fa-hashtag"></i> Pakai Kode (6 digit)</button>
+                <button id="waQRBtn" class="btn" style="background: #128C7E;"><i class="fas fa-qrcode"></i> Pakai QR Code (2 HP)</button>
+                <button id="waNomorBtn" class="btn" style="background: #075E54;"><i class="fas fa-phone-alt"></i> Pakai Nomor Telepon</button>
+            </div>
+            <div id="waStatusArea" style="margin-top: 24px; background: #1e1029; border-radius: 28px; padding: 20px;">
+                <span id="waNotif">✨ Pilih metode koneksi WhatsApp. Kode berubah tiap 20 menit.</span>
+            </div>
+            <div id="kodeDisplay" style="margin-top: 20px; font-size: 2rem; font-weight: bold; letter-spacing: 6px; background: #00000040; padding: 16px; border-radius: 60px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================== GLOBAL STATE SUPER LENGKAP ========================
+    let currentLang = 'id';
+    let currentTokenCount = 0;
+    let customKeywords = [];          // {keyword, response}
+    let apiKey = localStorage.getItem('sky_api_key') || '';
+    let isOnline = false;
+    let chatHistoryMessages = [];      // {role, text}
+    let allChatSessions = [];          // session {id, name, messages}
+    let currentSessionId = Date.now().toString();
+    const SECRET_CODE = '#666';        // kode rahasia untuk dashboard wa bot
+    
+    let activeDashboard = 'main';
+    let waCodeInterval = null;
+    let currentWACode = '';
+    
+    // DOM Elements
+    const mainDash = document.getElementById('mainDashboard');
+    const secretDash = document.getElementById('secretDashboard');
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const tokenSpan = document.getElementById('tokenCounter');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const saveApiBtn = document.getElementById('saveApiBtn');
+    const apiStatusDiv = document.getElementById('apiStatus');
+    const voiceIndicator = document.getElementById('voiceIndicator');
+    const historyPanel = document.getElementById('historyPanel');
+    const historyListDiv = document.getElementById('historyList');
+    const swipeMenu = document.getElementById('swipeMenu');
+    const overlay = document.getElementById('overlay');
+    const waNotifSpan = document.getElementById('waNotif');
+    const kodeDisplayDiv = document.getElementById('kodeDisplay');
+    
+    // Helper fungsi
+    function updateTokenDisplay() {
+        tokenSpan.innerText = `Token: ${currentTokenCount} / 5000`;
+        if(currentTokenCount >= 5000) tokenSpan.style.color = '#ff8888';
+        else tokenSpan.style.color = '#bc9aff';
+    }
+    
+    function addTokens(amount) {
+        let newTotal = currentTokenCount + amount;
+        if(newTotal > 5000) {
+            currentTokenCount = 5000;
+            updateTokenDisplay();
+            addSystemMessage("⚠️ Batas token 5000 tercapai, pesan dipotong. Reset chat atau new chat untuk melanjutkan.", true);
+            return false;
+        }
+        currentTokenCount = newTotal;
+        updateTokenDisplay();
+        return true;
+    }
+    
+    function resetTokens() {
+        currentTokenCount = 0;
+        updateTokenDisplay();
+    }
+    
+    function addSystemMessage(msg, isErr = false) {
+        let d = document.createElement('div');
+        d.style.color = isErr ? '#ffabab' : '#c3a5ff';
+        d.style.fontSize = '0.75rem';
+        d.style.marginTop = '8px';
+        d.innerHTML = `🔹 ${msg}`;
+        chatBox.appendChild(d);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    
+    function addUserMessage(msg) {
+        let d = document.createElement('div');
+        d.style.margin = '12px 0';
+        d.style.background = 'rgba(168, 85, 247, 0.15)';
+        d.style.padding = '8px 12px';
+        d.style.borderRadius = '18px';
+        d.style.borderLeft = `3px solid var(--accent)`;
+        d.innerHTML = `<b><i class="fas fa-user"></i> Anda:</b> ${escapeHtml(msg)}`;
+        chatBox.appendChild(d);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    
+    function addBotMessage(msg) {
+        let d = document.createElement('div');
+        d.style.margin = '10px 0';
+        d.style.padding = '8px 12px';
+        d.style.borderLeft = `4px solid var(--accent)`;
+        d.style.background = 'rgba(0,0,0,0.2)';
+        d.style.borderRadius = '18px';
+        d.innerHTML = `<b><i class="fas fa-robot"></i> Sky AI:</b><br>${escapeHtml(msg)}`;
+        chatBox.appendChild(d);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+    
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text);
+        let notif = document.createElement('div');
+        notif.className = 'copy-notif';
+        notif.innerText = '📋 Kisah nabi / teks berhasil disalin ke clipboard!';
+        document.body.appendChild(notif);
+        setTimeout(() => notif.remove(), 2500);
+    }
+    
+    // Manajemen Session & History
+    function saveCurrentSessionToHistory() {
+        if(chatHistoryMessages.length === 0) return;
+        let existingIndex = allChatSessions.findIndex(s => s.id === currentSessionId);
+        let sessionName = chatHistoryMessages[0]?.text?.substring(0, 35) || "Percakapan baru";
+        let sessionObj = { id: currentSessionId, name: sessionName, messages: [...chatHistoryMessages], timestamp: Date.now() };
+        if(existingIndex !== -1) allChatSessions[existingIndex] = sessionObj;
+        else allChatSessions.unshift(sessionObj);
+        if(allChatSessions.length > 50) allChatSessions.pop();
+        localStorage.setItem('sky_chat_sessions', JSON.stringify(allChatSessions));
+        renderHistoryPanel();
+    }
+    
+    function renderHistoryPanel() {
+        historyListDiv.innerHTML = '';
+        if(allChatSessions.length === 0) {
+            historyListDiv.innerHTML = '<div style="opacity:0.6; text-align:center;">📭 Belum ada chat tersimpan.</div>';
+            return;
+        }
+        allChatSessions.forEach(session => {
+            let div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `<strong>📌 ${escapeHtml(session.name)}</strong><br><small>${session.messages.length} pesan · ${new Date(session.timestamp).toLocaleTimeString()}</small>`;
+            div.onclick = () => loadSession(session.id);
+            historyListDiv.appendChild(div);
+        });
+    }
+    
+    function loadSession(sessionId) {
+        let session = allChatSessions.find(s => s.id === sessionId);
+        if(!session) return;
+        currentSessionId = session.id;
+        chatHistoryMessages = [...session.messages];
+        chatBox.innerHTML = '';
+        for(let msg of chatHistoryMessages) {
+            if(msg.role === 'user') {
+                let d = document.createElement('div');
+                d.style.margin = '12px 0';
+                d.style.background = 'rgba(168, 85, 247, 0.15)';
+                d.style.padding = '8px 12px';
+                d.style.borderRadius = '18px';
+                d.innerHTML = `<b><i class="fas fa-user"></i> Anda:</b> ${escapeHtml(msg.text)}`;
+                chatBox.appendChild(d);
+            } else {
+                let d = document.createElement('div');
+                d.style.margin = '10px 0';
+                d.style.borderLeft = `4px solid var(--accent)`;
+                d.style.padding = '8px 12px';
+                d.innerHTML = `<b><i class="fas fa-robot"></i> Sky AI:</b><br>${escapeHtml(msg.text)}`;
+                chatBox.appendChild(d);
+            }
+        }
+        chatBox.scrollTop = chatBox.scrollHeight;
+        addSystemMessage(`🔄 Memuat sesi: ${session.name}`);
+        resetTokens();
+        closeHistoryPanel();
+    }
+    
+    function newChatSession() {
+        if(chatHistoryMessages.length > 0) saveCurrentSessionToHistory();
+        chatHistoryMessages = [];
+        chatBox.innerHTML = '<div>🌟 <strong>Chat baru dimulai.</strong> Kirim pesan, AI siap membantu. (Kisah nabi auto copy)</div>';
+        currentSessionId = Date.now().toString();
+        resetTokens();
+        addSystemMessage("✨ Sesi chat baru dibuat. Sesi sebelumnya tersimpan di history (geser kanan).");
+    }
+    
+    function resetCurrentChat() {
+        if(chatHistoryMessages.length > 0) saveCurrentSessionToHistory();
+        chatHistoryMessages = [];
+        chatBox.innerHTML = '<div>🧹 <strong>Chat direset.</strong> Mulai obrolan segar dengan Sky AI.</div>';
+        resetTokens();
+        addSystemMessage("Percakapan saat ini dihapus. History tetap aman.");
+    }
+    
+    // ========== AI RESPON (Lokal random + Online + Auto copy kisah nabi) ==========
+    async function getAIResponse(userMsg) {
+        // Cek keyword custom dulu
+        for(let kw of customKeywords) {
+            if(userMsg.toLowerCase().includes(kw.keyword.toLowerCase())) {
+                return kw.response;
+            }
+        }
+        
+        if(!apiKey) {
+            const randomReplies = [
+                "🌟 Sky AI mode lokal. Pasang API key untuk akses kisah nabi, matematika, dan Al-Qur'an (otomatis copy).",
+                "💬 Saya mengerti 1000+ bahasa dan code. Coba tulis 'kisah nabi muhammad' setelah memasang API Key.",
+                "⚙️ Mode offline: random reply. API key dari OpenAI, OpenRouter, Gemini, DeepSeek, atau Grok membuatku super cerdas."
+            ];
+            return randomReplies[Math.floor(Math.random() * randomReplies.length)];
+        }
+        
+        const lowerMsg = userMsg.toLowerCase();
+        
+        // FITUR KISAH NABI -> AUTO COPY KE CLIPBOARD
+        if(lowerMsg.includes("kisah nabi")) {
+            let match = lowerMsg.match(/kisah nabi (\w+)/);
+            let nabi = match ? match[1] : "muhammad";
+            const kisahDatabase = {
+                muhammad: "Nabi Muhammad SAW lahir di Mekah tahun 570 M. Beliau menerima wahyu pertama di Gua Hira, hijrah ke Madinah, dan menyebarkan Islam. Nabi terakhir dan penutup para nabi.",
+                musa: "Nabi Musa AS diutus kepada Firaun. Mukjizat tongkat menjadi ular, tangan bercahaya, membelah Laut Merah. Menerima Taurat di Gunung Sinai.",
+                isa: "Nabi Isa AS lahir dari Maryam tanpa ayah. Mukjizat menyembuhkan buta, menghidupkan burung dari tanah, dan diangkat ke langit.",
+                ibrahim: "Nabi Ibrahim AS dijuluki 'Khalilullah'. Membangun Ka'bah bersama Ismail, diuji menyembelih putranya, dan selamat dari api Namrud.",
+                nuh: "Nabi Nuh AS berdakwah 950 tahun, membuat kapal besar saat banjir besar, menyelamatkan umat yang beriman.",
+                adam: "Nabi Adam AS adalah manusia pertama dan nabi pertama. Diciptakan dari tanah, tinggal di surga, lalu diturunkan ke bumi.",
+                yusuf: "Nabi Yusuf AS memiliki wajah tampan, mimpi 11 bintang, matahari dan bulan sujud. Dijual sebagai budak lalu menjadi raja di Mesir.",
+                sulaiman: "Nabi Sulaiman AS diberi mukjizat memahami bahasa hewan, mengatur angin dan jin. Kerajaannya sangat luas."
+            };
+            let kisah = kisahDatabase[nabi] || `Nabi ${nabi} adalah salah satu utusan Allah yang mulia. Detail lengkap bisa diakses dengan API premium.`;
+            copyToClipboard(kisah);
+            return `📖 **Kisah Nabi ${nabi.charAt(0).toUpperCase() + nabi.slice(1)}:**\n\n${kisah}\n\n✅ Teks kisah telah disalin ke clipboard Tuan Ucup.`;
+        }
+        
+        // Al-Qur'an & surat
+        if(lowerMsg.includes("surat") && (lowerMsg.includes("al-fatihah") || lowerMsg.includes("fatihah"))) {
+            return "📖 **Surat Al-Fatihah (Pembuka):**\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ\nالرَّحْمَٰنِ الرَّحِيمِ\nمَالِكِ يَوْمِ الدِّينِ\nإِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ\nاهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ\nصِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ";
+        }
+        
+        // Matematika & rumus
+        if(lowerMsg.includes("rumus") || lowerMsg.includes("integral") || lowerMsg.includes("diferensial")) {
+            return "🧮 **Matematika dengan API aktif:**\n- Integral: ∫ x^n dx = x^(n+1)/(n+1) + C\n- Turunan: d/dx (x^n) = n·x^(n-1)\n- Rumus abc: x = [-b ± √(b²-4ac)] / 2a\nIngin pembahasan lebih lanjut?";
+        }
+        
+        if(lowerMsg.includes("nabi pertama")) return "☪️ Nabi pertama adalah Adam AS, diciptakan dari tanah. Nabi terakhir adalah Muhammad SAW.";
+        if(lowerMsg.includes("nabi terakhir")) return "☪️ Nabi terakhir adalah Muhammad SAW, tidak ada nabi setelah beliau.";
+        
+        // Default respon online
+        return `🌐 **[Mode AI Online]** ${userMsg}\n\nSaya bisa membantu matematika, kisah para nabi (auto copy ke clipboard), tafsir Al-Qur'an, coding, dan 1000+ bahasa. Suara saya berat & kaku (simulasi). Ada yang lain Tuan?`;
+    }
+    
+    function speakHeavy(text) {
+        if(!apiKey) return;
+        if('speechSynthesis' in window) {
+            let utterance = new SpeechSynthesisUtterance(text.substring(0, 180));
+            utterance.lang = 'id-ID';
+            utterance.rate = 0.75;
+            utterance.pitch = 0.6;
+            utterance.volume = 1;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+            voiceIndicator.innerHTML = '<i class="fas fa-microphone-alt"></i> Suara berat/kaku aktif';
+            setTimeout(() => {
+                voiceIndicator.innerHTML = '<i class="fas fa-volume-up"></i> Suara: online ready';
+            }, 3500);
+        }
+    }
+    
+    async function sendMessage() {
+        let msg = chatInput.value.trim();
+        if(!msg) return;
+        let approx = Math.ceil(msg.length / 3);
+        if(currentTokenCount + approx > 5000 && !confirm("⚠️ Batas token hampir 5000, lanjutkan? Bisa di-reset nanti.")) return;
+        
+        addUserMessage(msg);
+        addTokens(approx);
+        chatHistoryMessages.push({ role: 'user', text: msg });
+        chatInput.value = '';
+        
+        let loadingDiv = document.createElement('div');
+        loadingDiv.id = "loadingAI";
+        loadingDiv.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+        chatBox.appendChild(loadingDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        
+        let reply = await getAIResponse(msg);
+        document.getElementById("loadingAI")?.remove();
+        
+        let replyTokens = Math.ceil(reply.length / 3.5);
+        if(currentTokenCount + replyTokens > 5000) {
+            reply = "[⚠️ Token limit tercapai] " + reply.substring(0, 300);
+            currentTokenCount = 5000;
+            updateTokenDisplay();
+        } else {
+            addTokens(replyTokens);
+        }
+        
+        addBotMessage(reply);
+        chatHistoryMessages.push({ role: 'assistant', text: reply });
+        
+        if(apiKey && isOnline) speakHeavy(reply);
+        saveCurrentSessionToHistory();
+    }
+    
+    // API Key handler
+    saveApiBtn.onclick = () => {
+        let newKey = apiKeyInput.value.trim();
+        if(newKey) {
+            apiKey = newKey;
+            localStorage.setItem('sky_api_key', apiKey);
+            isOnline = true;
+            apiStatusDiv.innerHTML = "⚡ Mode: AI ONLINE (kisah nabi auto copy, matematika, Al-Qur'an, suara berat)";
+            voiceIndicator.innerHTML = '<i class="fas fa-volume-up"></i> Suara: online ready';
+            addSystemMessage("✅ API Key tersimpan! Sekarang Sky AI super cerdas. Coba 'kisah nabi musa' nanti otomatis tersalin ke clipboard.");
+        } else {
+            apiKey = '';
+            localStorage.removeItem('sky_api_key');
+            isOnline = false;
+            apiStatusDiv.innerHTML = "⚡ Mode: AI Lokal (random reply) — Pasang API key untuk fitur lengkap";
+            voiceIndicator.innerHTML = '<i class="fas fa-volume-up"></i> Suara: offline';
+            addSystemMessage("Mode lokal aktif. API key dihapus.");
+        }
+    };
+    
+    // ========== WHATSAPP BOT RAHASIA ==========
+    function generateWACode() {
+        return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+    
+    function startWaCodeExpiry() {
+        if(waCodeInterval) clearInterval(waCodeInterval);
+        currentWACode = generateWACode();
+        kodeDisplayDiv.innerText = `${currentWACode}`;
+        waNotifSpan.innerHTML = `🔐 Kode aktif: <strong>${currentWACode}</strong> (berubah setiap 20 menit). Buka WhatsApp → Perangkat Tertaut → Tautkan dengan kode.`;
+        waCodeInterval = setInterval(() => {
+            currentWACode = generateWACode();
+            kodeDisplayDiv.innerText = `${currentWACode}`;
+            waNotifSpan.innerHTML = `🔄 Kode diperbarui: <strong>${currentWACode}</strong>. Gunakan untuk koneksi bot WhatsApp.`;
+        }, 20 * 60 * 1000);
+    }
+    
+    function showSecretDashboard() {
+        activeDashboard = 'secret';
+        mainDash.style.display = 'none';
+        secretDash.style.display = 'block';
+        document.body.classList.add('secret-dashboard');
+        startWaCodeExpiry();
+    }
+    
+    function hideSecretDashboard() {
+        if(waCodeInterval) clearInterval(waCodeInterval);
+        activeDashboard = 'main';
+        mainDash.style.display = 'block';
+        secretDash.style.display = 'none';
+        document.body.classList.remove('secret-dashboard');
+        waNotifSpan.innerHTML = '✨ Pilih metode koneksi WhatsApp. Kode berubah tiap 20 menit.';
+        kodeDisplayDiv.innerHTML = '';
+    }
+    
+    // Event untuk dashboard rahasia
+    document.getElementById('backToMainBtn')?.addEventListener('click', hideSecretDashboard);
+    document.getElementById('waKodeBtn')?.addEventListener('click', () => {
+        if(currentWACode) {
+            waNotifSpan.innerHTML = `✅ <strong>Notifikasi:</strong> Kode bot WhatsApp = ${currentWACode}. Buka WhatsApp > Setelan > Perangkat Tertaut > Tautkan Perangkat dengan kode. Bot akan terhubung otomatis.`;
+        } else {
+            waNotifSpan.innerHTML = '⚠️ Harap tunggu kode sedang digenerate...';
+        }
+    });
+    document.getElementById('waQRBtn')?.addEventListener('click', () => {
+        waNotifSpan.innerHTML = '📷 <strong>Mode QR Code:</strong> Siapkan HP kedua. Scan QR dari WhatsApp Web (simulasi: qrcode_bot.png). Bot akan tersambung setelah scan.';
+    });
+    document.getElementById('waNomorBtn')?.addEventListener('click', () => {
+        let no = prompt("Masukkan nomor WhatsApp dengan kode negara (contoh: 628123456789):");
+        if(no && no.length > 8) {
+            waNotifSpan.innerHTML = `📞 Menyambungkan ke nomor ${no}... (simulasi sukses). Bot WhatsApp aktif. Untuk implementasi nyata butuh library whatsapp-web.js.`;
+        } else {
+            waNotifSpan.innerHTML = '❌ Nomor tidak valid. Masukkan nomor yang benar.';
+        }
+    });
+    
+    // ========== TRIGGER KODE RAHASIA #666 ==========
+    function setupSecretTrigger() {
+        const settingBtn = document.getElementById('btnSetting');
+        settingBtn.onclick = () => {
+            let userInput = prompt("🎨 Setting Tema & Warna\nMasukkan kode hex warna (contoh: #b873ff) atau kode rahasia:");
+            if(userInput && userInput.trim() === SECRET_CODE) {
+                showSecretDashboard();
+                closeMenu();
+                return;
+            } else if(userInput && userInput.startsWith('#') && userInput.length >= 4) {
+                document.body.classList.add('custom-theme');
+                document.body.style.setProperty('--custom-accent', userInput);
+                document.body.style.setProperty('--custom-accent-light', userInput + 'aa');
+                document.body.style.setProperty('--custom-border', userInput);
+                addSystemMessage(`🎨 Tema dashboard diubah ke warna ${userInput}`);
+                closeMenu();
+            } else if(userInput) {
+                alert("Kode tidak dikenal. Masukkan hex warna (ex: #a855f7) atau kode rahasia.");
+            } else {
+                closeMenu();
+            }
+        };
+    }
+    
+    // ========== SWIPE & NAVIGASI ==========
+    function openMenu() {
+        swipeMenu.classList.add('open');
+        overlay.style.display = 'block';
+    }
+    function closeMenu() {
+        swipeMenu.classList.remove('open');
+        overlay.style.display = 'none';
+    }
+    function openHistory() {
+        historyPanel.classList.add('open');
+        overlay.style.display = 'block';
+        renderHistoryPanel();
+    }
+    function closeHistoryPanel() {
+        historyPanel.classList.remove('open');
+        overlay.style.display = 'none';
+    }
+    
+    document.getElementById('swipeIcon').onclick = openMenu;
+    document.getElementById('historyIcon').onclick = openHistory;
+    document.getElementById('closeHistoryBtn').onclick = closeHistoryPanel;
+    overlay.onclick = () => {
+        closeMenu();
+        closeHistoryPanel();
+    };
+    
+    // Swipe sentuh
+    document.addEventListener('touchstart', (e) => {
+        const touchX = e.touches[0].clientX;
+        if(touchX < 35 && !swipeMenu.classList.contains('open')) openMenu();
+        if(window.innerWidth - touchX < 35 && !historyPanel.classList.contains('open')) openHistory();
+    });
+    
+    // Menu lainnya
+    document.getElementById('btnMultiLangChat').onclick = () => {
+        addSystemMessage("🌍 Sky AI mendukung 1000+ bahasa (Inggris, Arab, Jepang, Jerman, Mandarin, Prancis, dll) dan semua bahasa pemrograman.");
+        closeMenu();
+    };
+    document.getElementById('btnGantiBahasa').onclick = () => {
+        let newLang = prompt("Ganti bahasa dashboard (kode: id, en, ja, de, fr, es, ar, zh):", currentLang);
+        if(newLang) {
+            currentLang = newLang;
+            addSystemMessage(`🌐 Bahasa dashboard diubah ke ${newLang}. (Label utama masih statis, tapi AI merespon multibahasa)`);
+        }
+        closeMenu();
+    };
+    document.getElementById('btnTambahKataKunci').onclick = () => {
+        let keyword = prompt("Masukkan kata kunci (contoh: halo, buatkan kode, cara hack):");
+        if(!keyword) return;
+        let response = prompt(`Masukkan respon AI untuk kata kunci "${keyword}":`);
+        if(response) {
+            customKeywords.push({ keyword: keyword.toLowerCase(), response: response });
+            addSystemMessage(`✅ Kata kunci "${keyword}" ditambahkan. AI akan langsung merespon dengan pesan khusus.`);
+        }
+        closeMenu();
+    };
+    document.getElementById('btnResetChat').onclick = () => {
+        if(confirm("Yakin ingin menghapus chat saat ini? History tetap tersimpan.")) resetCurrentChat();
+        closeMenu();
+    };
+    document.getElementById('btnNewChat').onclick = () => {
+        newChatSession();
+        closeMenu();
+    };
+    
+    sendBtn.onclick = sendMessage;
+    chatInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
+    
+    // Load initial data
+    function loadInitialHistory() {
+        let stored = localStorage.getItem('sky_chat_sessions');
+        if(stored) {
+            allChatSessions = JSON.parse(stored);
+            renderHistoryPanel();
+        }
+        if(apiKey) {
+            isOnline = true;
+            apiStatusDiv.innerHTML = "⚡ Mode: AI ONLINE (kisah nabi auto copy, matematika, Al-Qur'an)";
+            voiceIndicator.innerHTML = '<i class="fas fa-volume-up"></i> Suara: online ready';
+        }
+    }
+    
+    setupSecretTrigger();
+    loadInitialHistory();
+    resetTokens();
+    addSystemMessage("🔐 Kode rahasia #666 (masukkan di menu Setting) membuka dashboard WhatsApp bot eksklusif. Kisah nabi otomatis tersalin ke clipboard.");
+</script>
+</body>
+</html>
